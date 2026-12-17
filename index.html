@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Crime Record Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        /* ========== CYBER LOGIN & SIGNUP PAGE STYLES ========== */
+        .login-container, .signup-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a0a2a 0%, #1a1a3e 50%, #0d0d2b 100%);
+            overflow: hidden;
+        }
+
+        .cyber-grid {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .cyber-circle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.2), transparent);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        .circle1 { width: 300px; height: 300px; top: -100px; right: -100px; animation-delay: 0s; }
+        .circle2 { width: 200px; height: 200px; bottom: 50px; left: -50px; animation-delay: 1s; }
+        .circle3 { width: 150px; height: 150px; bottom: 30%; right: 20%; animation-delay: 2s; }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.2); opacity: 0.6; }
+        }
+
+        .police-badge {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 60px;
+            filter: drop-shadow(0 0 20px rgba(0, 212, 255, 0.5));
+            animation: badgeGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes badgeGlow {
+            0%, 100% { filter: drop-shadow(0 0 10px rgba(0, 212, 255, 0.5)); }
+            50% { filter: drop-shadow(0 0 30px rgba(0, 212, 255, 0.8)); }
+        }
+
+        .login-box {
+            position: relative;
+            background: rgba(10, 20, 40, 0.8);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 45px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 0 50px rgba(0, 212, 255, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            z-index: 10;
+        }
+
+        .login-logo {
+            text-align: center;
+            font-size: 70px;
+            margin-bottom: 15px;
+        }
+
+        .login-box h2 {
+            text-align: center;
+            margin-bottom: 10px;
+            color: #00d4ff;
+            font-size: 28px;
+            letter-spacing: 2px;
+        }
+
+        .login-box .subtitle {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #888;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        .login-box input, .login-box select {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .login-box input:focus, .login-box select:focus {
+            outline: none;
+            border-color: #00d4ff;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .login-box button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #00d4ff, #0099cc);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .login-box button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 212, 255, 0.4);
+        }
+
+        .error-message {
+            color: #ff4444;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .success-message {
+            color: #00ff88;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 11px;
+            color: #555;
+        }
+
+        .link-btn {
+            background: transparent !important;
+            border: 1px solid #00d4ff !important;
+            margin-top: 10px !important;
+        }
+
+        .link-btn:hover {
+            background: rgba(0, 212, 255, 0.1) !important;
+            transform: translateY(-2px);
+        }
+
+        /* ========== MAIN APP STYLES ========== */
+        .main-app {
+            display: none;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 270px;
+            height: 100%;
+            background: rgba(10, 20, 40, 0.95);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(0, 212, 255, 0.2);
+            padding: 20px 0;
+            z-index: 100;
+            overflow-y: auto;
+        }
+
+        .logo {
+            text-align: center;
+            padding: 20px;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .logo h2 {
+            color: #00d4ff;
+            font-size: 1.3rem;
+        }
+
+        .logo p {
+            font-size: 0.7rem;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .user-info {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+            margin-bottom: 15px;
+            font-size: 0.85rem;
+        }
+
+        .user-info span {
+            color: #00d4ff;
+        }
+
+        .logout-btn {
+            background: rgba(255, 68, 68, 0.15);
+            border: 1px solid rgba(255, 68, 68, 0.3);
+            color: #ff6666;
+            margin-top: 20px;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 68, 68, 0.25);
+        }
+
+        .nav-item {
+            padding: 12px 25px;
+            margin: 5px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-item:hover {
+            background: rgba(0, 212, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(90deg, #00d4ff, #0099cc);
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .main-content {
+            margin-left: 270px;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .status-connected {
+            background: #00ff88;
+            box-shadow: 0 0 8px #00ff88;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .status-disconnected {
+            background: #ff4444;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 212, 255, 0.1);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(0, 212, 255, 0.3);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #00d4ff;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #aaa;
+            margin-top: 8px;
+        }
+
+        .data-table {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            overflow: hidden;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .data-table th {
+            background: rgba(0, 212, 255, 0.15);
+            font-weight: 600;
+        }
+
+        .data-table tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #00d4ff, #0099cc);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn-warning {
+            background: #ffaa00;
+            color: #1a1a2e;
+        }
+
+        .form-container {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            border: 1px solid rgba(0, 212, 255, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.85rem;
+            color: #aaa;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #00d4ff;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #1a1a2e;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .close-modal {
+            cursor: pointer;
+            font-size: 24px;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active-page {
+            display: block;
+        }
+
+        .alert-success {
+            background: #00ff8822;
+            border-left: 4px solid #00ff88;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            color: #00ff88;
+        }
+
+        .section-title {
+            margin-bottom: 20px;
+            color: #00d4ff;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+            .sidebar .nav-item span:not(.icon) {
+                display: none;
+            }
+            .main-content {
+                margin-left: 70px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- LOGIN PAGE -->
+    <div class="login-container" id="login-container">
+        <div class="cyber-grid"></div>
+        <div class="cyber-circle circle1"></div>
+        <div class="cyber-circle circle2"></div>
+        <div class="cyber-circle circle3"></div>
+        <div class="police-badge">👮‍♂️🔍</div>
+        
+        <div class="login-box">
+            <div class="login-logo">🛡️</div>
+            <h2>CYBER CRIME RECORD</h2>
+            <h2 style="font-size: 18px; margin-top: -5px;">MANAGEMENT SYSTEM</h2>
+            <div class="subtitle">Authorized Access Only</div>
+            <input type="text" id="username" placeholder="👤 Username">
+            <input type="password" id="password" placeholder="🔒 Password">
+            <button onclick="login()">🔓 LOGIN TO SYSTEM</button>
+            <button class="link-btn" onclick="showSignup()">📝 CREATE NEW ACCOUNT</button>
+            <div class="error-message" id="login-error"></div>
+            <div class="login-footer">
+                <span>🔐 Secure Database Connection</span><br>
+                <span>📡 Indian Police Service | Cyber Crime Unit</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIGNUP PAGE -->
+    <div class="signup-container" id="signup-container" style="display: none;">
+        <div class="cyber-grid"></div>
+        <div class="cyber-circle circle1"></div>
+        <div class="cyber-circle circle2"></div>
+        <div class="cyber-circle circle3"></div>
+        
+        <div class="login-box">
+            <div class="login-logo">📝</div>
+            <h2>CREATE ACCOUNT</h2>
+            <div class="subtitle">Register for CRMS Access</div>
+            <input type="text" id="signup-fullname" placeholder="👤 Full Name">
+            <input type="text" id="signup-username" placeholder="👮 Username (min 3 chars)">
+            <input type="email" id="signup-email" placeholder="📧 Email Address">
+            <input type="password" id="signup-password" placeholder="🔒 Password (min 6 chars)">
+            <input type="password" id="signup-confirm" placeholder="✓ Confirm Password">
+            <button onclick="register()">📝 CREATE ACCOUNT</button>
+            <button class="link-btn" onclick="showLogin()">← BACK TO LOGIN</button>
+            <div class="error-message" id="signup-error"></div>
+            <div class="login-footer">
+                <span>🔐 Join the Cyber Crime Unit</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APPLICATION -->
+    <div class="main-app" id="main-app">
+        <div class="sidebar">
+            <div class="logo">
+                <h2>🛡️ CRMS</h2>
+                <p>Cyber Crime Division</p>
+            </div>
+            <div class="user-info">
+                👮 Logged in: <span id="logged-user">Admin</span>
+            </div>
+            <div class="nav-item active" data-page="dashboard">
+                <span class="icon">📊</span>
+                <span>Dashboard</span>
+            </div>
+            <div class="nav-item" data-page="firs">
+                <span class="icon">📋</span>
+                <span>FIR Records</span>
+            </div>
+            <div class="nav-item" data-page="criminals">
+                <span class="icon">👤</span>
+                <span>Criminals</span>
+            </div>
+            <div class="nav-item" data-page="officers">
+                <span class="icon">👮</span>
+                <span>Officers</span>
+            </div>
+            <div class="nav-item" data-page="add-officer">
+                <span class="icon">➕</span>
+                <span>Add Officer</span>
+            </div>
+            <div class="nav-item" data-page="search">
+                <span class="icon">🔎</span>
+                <span>Search</span>
+            </div>
+            <div class="nav-item" data-page="add-fir">
+                <span class="icon">📝</span>
+                <span>File FIR</span>
+            </div>
+            <div class="nav-item" data-page="add-criminal">
+                <span class="icon">⚠️</span>
+                <span>Add Criminal</span>
+            </div>
+            <div class="nav-item logout-btn" onclick="logout()">
+                <span class="icon">🚪</span>
+                <span>Logout</span>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="header">
+                <h2 id="page-title">Dashboard</h2>
+                <div>
+                    <span class="status-dot" id="db-status"></span>
+                    <span id="db-status-text">Checking connection...</span>
+                </div>
+            </div>
+
+            <!-- Dashboard Page -->
+            <div id="dashboard-page" class="page active-page">
+                <div class="stats-grid" id="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-firs">--</div>
+                        <div class="stat-label">Total FIRs Filed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-criminals">--</div>
+                        <div class="stat-label">Total Criminals</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="open-cases">--</div>
+                        <div class="stat-label">Open Cases</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-officers">--</div>
+                        <div class="stat-label">Police Officers</div>
+                    </div>
+                </div>
+                <h3 class="section-title">📌 Recent FIRs</h3>
+                <table class="data-table" id="recent-firs-table">
+                    <thead><tr><th>FIR Number</th><th>Criminal</th><th>Crime</th><th>Status</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- FIR Records Page -->
+            <div id="firs-page" class="page">
+                <h3 class="section-title">📋 All FIR Records</h3>
+                <table class="data-table" id="all-firs-table">
+                    <thead><tr><th>FIR Number</th><th>Criminal</th><th>Officer</th><th>Crime</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- Criminals Page -->
+            <div id="criminals-page" class="page">
+                <h3 class="section-title">👤 Criminal Database</h3>
+                <div id="criminal-alert" style="display: none;" class="alert-success"></div>
+                <table class="data-table" id="criminals-table">
+                    <thead><tr><th>ID</th><th>Name</th><th>DOB</th><th>Address</th><th>Prior Crimes</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- Officers Page -->
+            <div id="officers-page" class="page">
+                <h3 class="section-title">👮 Police Officers</h3>
+                <div id="officer-alert" style="display: none;" class="alert-success"></div>
+                <table class="data-table" id="officers-table">
+                    <thead><tr><th>ID</th><th>Name</th><th>Rank</th><th>Station</th><th>Badge Number</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- Add Officer Page -->
+            <div id="add-officer-page" class="page">
+                <div class="form-container">
+                    <h3 class="section-title">➕ Add New Police Officer</h3>
+                    <div id="add-officer-alert" style="display: none;" class="alert-success"></div>
+                    <div class="form-group">
+                        <label>👮 Full Name *</label>
+                        <input type="text" id="officer-name" placeholder="Enter officer's full name">
+                    </div>
+                    <div class="form-group">
+                        <label>⭐ Rank *</label>
+                        <select id="officer-rank">
+                            <option value="">Select Rank</option>
+                            <option value="DGP">Director General of Police (DGP)</option>
+                            <option value="IG">Inspector General (IG)</option>
+                            <option value="DIG">Deputy Inspector General (DIG)</option>
+                            <option value="SP">Superintendent of Police (SP)</option>
+                            <option value="Additional SP">Additional SP</option>
+                            <option value="Deputy SP">Deputy SP</option>
+                            <option value="Inspector">Inspector</option>
+                            <option value="Sub-Inspector">Sub-Inspector (SI)</option>
+                            <option value="ASI">Assistant Sub-Inspector (ASI)</option>
+                            <option value="Head Constable">Head Constable</option>
+                            <option value="Constable">Constable</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>🏢 Police Station *</label>
+                        <input type="text" id="officer-station" placeholder="Enter police station name">
+                    </div>
+                    <div class="form-group">
+                        <label>🆔 Badge Number *</label>
+                        <input type="text" id="officer-badge" placeholder="Enter badge number (unique)">
+                    </div>
+                    <button class="btn btn-primary" onclick="addOfficer()" style="width: 100%; padding: 12px;">➕ Add Officer to Database</button>
+                </div>
+            </div>
+
+            <!-- Search Page -->
+            <div id="search-page" class="page">
+                <h3 class="section-title">🔎 Search Criminal Records</h3>
+                <div class="search-bar">
+                    <input type="text" id="search-input" placeholder="Search criminal by name...">
+                    <button class="btn btn-primary" onclick="performSearch()">🔍 Search</button>
+                </div>
+                <table class="data-table" id="search-results-table">
+                    <thead><tr><th>ID</th><th>Name</th><th>DOB</th><th>Address</th><th>Prior Crimes</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- Add FIR Page -->
+            <div id="add-fir-page" class="page">
+                <div class="form-container">
+                    <h3 class="section-title">📝 File New FIR</h3>
+                    <div id="fir-alert" style="display: none;" class="alert-success"></div>
+                    <div class="form-group"><label>📄 FIR Number *</label><input type="text" id="fir-number" placeholder="e.g., FIR2024001"></div>
+                    <div class="form-group"><label>👤 Criminal *</label><select id="fir-criminal"><option>Loading criminals...</option></select></div>
+                    <div class="form-group"><label>👮 Investigating Officer *</label><select id="fir-officer"><option>Loading officers...</option></select></div>
+                    <div class="form-group"><label>⚖️ Crime Type *</label><select id="fir-crime"><option>Loading crimes...</option></select></div>
+                    <div class="form-group"><label>🏛️ Court *</label><select id="fir-court"><option>Loading courts...</option></select></div>
+                    <div class="form-group"><label>📅 Incident Date *</label><input type="date" id="fir-date"></div>
+                    <div class="form-group"><label>📍 Incident Location *</label><input type="text" id="fir-location" placeholder="Enter location where crime occurred"></div>
+                    <div class="form-group"><label>📝 Complaint Details *</label><textarea id="fir-complaint" rows="3" placeholder="Describe the incident in detail..."></textarea></div>
+                    <button class="btn btn-primary" onclick="submitFIR()" style="width: 100%; padding: 12px;">📝 File FIR</button>
+                </div>
+            </div>
+
+            <!-- Add Criminal Page -->
+            <div id="add-criminal-page" class="page">
+                <div class="form-container">
+                    <h3 class="section-title">⚠️ Add New Criminal Record</h3>
+                    <div id="add-criminal-alert" style="display: none;" class="alert-success"></div>
+                    <div class="form-group"><label>👤 Full Name *</label><input type="text" id="criminal-name" placeholder="Enter criminal's full name"></div>
+                    <div class="form-group"><label>📅 Date of Birth</label><input type="date" id="criminal-dob"></div>
+                    <div class="form-group"><label>🏠 Address</label><textarea id="criminal-address" rows="2" placeholder="Enter complete address"></textarea></div>
+                    <div class="form-group"><label>📜 Crime History</label><textarea id="criminal-history" rows="2" placeholder="Previous crimes if any..."></textarea></div>
+                    <button class="btn btn-primary" onclick="submitCriminal()" style="width: 100%; padding: 12px;">⚠️ Add Criminal to Database</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Status Modal -->
+    <div id="status-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Update FIR Status</h3><span class="close-modal" onclick="closeModal()">&times;</span></div>
+            <div class="form-group">
+                <label>New Status</label>
+                <select id="update-status">
+                    <option>Active</option>
+                    <option>Under Investigation</option>
+                    <option>Court</option>
+                    <option>Closed</option>
+                </select>
+            </div>
+            <div class="form-group"><label>Remarks</label><textarea id="update-remarks" rows="2"></textarea></div>
+            <div class="form-group"><label>Updated By</label><input type="text" id="update-by" placeholder="Your name"></div>
+            <button class="btn btn-primary" onclick="submitStatusUpdate()">Update Status</button>
+        </div>
+    </div>
+
+    <script>
+        let currentFirId = null;
+        let currentUser = null;
+        const API_URL = 'http://localhost:5000/api';
+
+        // ========== AUTHENTICATION FUNCTIONS ==========
+        
+        async function register() {
+            const fullName = document.getElementById('signup-fullname').value;
+            const username = document.getElementById('signup-username').value;
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+            const confirmPassword = document.getElementById('signup-confirm').value;
+            
+            if (!username || username.length < 3) {
+                document.getElementById('signup-error').textContent = 'Username must be at least 3 characters';
+                return;
+            }
+            if (!email || !email.includes('@')) {
+                document.getElementById('signup-error').textContent = 'Valid email is required';
+                return;
+            }
+            if (!password || password.length < 6) {
+                document.getElementById('signup-error').textContent = 'Password must be at least 6 characters';
+                return;
+            }
+            if (password !== confirmPassword) {
+                document.getElementById('signup-error').textContent = 'Passwords do not match';
+                return;
+            }
+            
+            const data = { full_name: fullName, username, email, password, confirm_password: confirmPassword };
+            
+            try {
+                const response = await fetch(`${API_URL}/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById('signup-error').style.color = '#00ff88';
+                    document.getElementById('signup-error').textContent = '✅ Registration successful! Please login.';
+                    setTimeout(() => showLogin(), 2000);
+                } else {
+                    document.getElementById('signup-error').style.color = '#ff4444';
+                    document.getElementById('signup-error').textContent = result.message;
+                }
+            } catch (error) {
+                document.getElementById('signup-error').textContent = 'Connection error. Make sure server is running.';
+            }
+        }
+
+        async function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            try {
+                const response = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    currentUser = result.user;
+                    document.getElementById('logged-user').textContent = currentUser.username;
+                    document.getElementById('login-container').style.display = 'none';
+                    document.getElementById('main-app').style.display = 'block';
+                    checkConnection();
+                } else {
+                    document.getElementById('login-error').textContent = result.message;
+                }
+            } catch (error) {
+                document.getElementById('login-error').textContent = 'Connection error. Make sure Flask server is running!';
+            }
+        }
+
+        function showSignup() {
+            document.getElementById('login-container').style.display = 'none';
+            document.getElementById('signup-container').style.display = 'flex';
+            document.getElementById('login-error').textContent = '';
+            document.getElementById('signup-error').textContent = '';
+        }
+
+        function showLogin() {
+            document.getElementById('login-container').style.display = 'flex';
+            document.getElementById('signup-container').style.display = 'none';
+            document.getElementById('login-error').textContent = '';
+            document.getElementById('signup-error').textContent = '';
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('main-app').style.display = 'none';
+            document.getElementById('login-container').style.display = 'flex';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('login-error').textContent = '';
+        }
+
+        // ========== DATABASE CONNECTION & DATA LOADING ==========
+        
+        async function checkConnection() {
+            try {
+                const response = await fetch(`${API_URL}/stats`);
+                if (response.ok) {
+                    document.getElementById('db-status').className = 'status-dot status-connected';
+                    document.getElementById('db-status-text').textContent = '🟢 Connected to PostgreSQL';
+                    loadDashboard();
+                    return true;
+                }
+            } catch (e) {
+                document.getElementById('db-status').className = 'status-dot status-disconnected';
+                document.getElementById('db-status-text').textContent = '🔴 Disconnected - Run python app.py';
+                return false;
+            }
+        }
+
+        async function loadDashboard() {
+            try {
+                const stats = await fetch(`${API_URL}/stats`).then(r => r.json());
+                document.getElementById('total-firs').textContent = stats.total_firs;
+                document.getElementById('total-criminals').textContent = stats.total_criminals;
+                document.getElementById('open-cases').textContent = stats.open_cases;
+                document.getElementById('total-officers').textContent = stats.total_officers;
+                
+                const firs = await fetch(`${API_URL}/firs`).then(r => r.json());
+                const tbody = document.querySelector('#recent-firs-table tbody');
+                tbody.innerHTML = firs.slice(0, 5).map(f => `
+                    <tr><td>${f.fir_number}</td><td>${f.criminal_name}</td><td>${f.crime_type}</td>
+                    <td><span style="color: ${f.status === 'Closed' ? '#888' : '#00ff88'}">${f.status}</span></td></tr>
+                `).join('');
+            } catch(e) { console.error(e); }
+        }
+
+        async function loadAllFIRs() {
+            try {
+                const firs = await fetch(`${API_URL}/firs`).then(r => r.json());
+                const tbody = document.querySelector('#all-firs-table tbody');
+                tbody.innerHTML = firs.map(f => `
+                    <tr><td>${f.fir_number}</td><td>${f.criminal_name}</td><td>${f.officer_name}</td>
+                    <td>${f.crime_type}</td><td>${f.incident_date}</td><td>${f.status}</td>
+                    <td><button class="btn btn-warning" onclick="openStatusModal(${f.fir_id})">Update</button></td></tr>
+                `).join('');
+            } catch(e) { console.error(e); }
+        }
+
+        async function loadCriminals() {
+            try {
+                const criminals = await fetch(`${API_URL}/criminals`).then(r => r.json());
+                const tbody = document.querySelector('#criminals-table tbody');
+                tbody.innerHTML = criminals.map(c => `
+                    <tr><td>${c.criminal_id}</td><td>${c.name}</td><td>${c.date_of_birth || 'N/A'}</td>
+                    <td>${c.address || 'N/A'}</td><td>${c.prior_crimes}</td></tr>
+                `).join('');
+            } catch(e) { console.error(e); }
+        }
+
+        async function loadOfficers() {
+            try {
+                const officers = await fetch(`${API_URL}/officers`).then(r => r.json());
+                const tbody = document.querySelector('#officers-table tbody');
+                tbody.innerHTML = officers.map(o => `
+                    <tr><td>${o.officer_id}</td><td>${o.name}</td><td>${o.rank}</td><td>${o.station}</td><td>${o.badge_number}</td></tr>
+                `).join('');
+                
+                const firOfficerSelect = document.getElementById('fir-officer');
+                if (firOfficerSelect) {
+                    firOfficerSelect.innerHTML = '<option value="">Select Officer</option>' + 
+                        officers.map(o => `<option value="${o.officer_id}">${o.name} (${o.rank}) - ${o.station}</option>`).join('');
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        async function loadFormData() {
+            try {
+                const criminals = await fetch(`${API_URL}/criminals`).then(r => r.json());
+                const crimes = await fetch(`${API_URL}/crimes`).then(r => r.json());
+                const courts = await fetch(`${API_URL}/courts`).then(r => r.json());
+                
+                document.getElementById('fir-criminal').innerHTML = '<option value="">Select Criminal</option>' + 
+                    criminals.map(c => `<option value="${c.criminal_id}">${c.name}</option>`).join('');
+                document.getElementById('fir-crime').innerHTML = '<option value="">Select Crime Type</option>' + 
+                    crimes.map(c => `<option value="${c.crime_id}">${c.crime_type} (${c.severity})</option>`).join('');
+                document.getElementById('fir-court').innerHTML = '<option value="">Select Court</option>' + 
+                    courts.map(c => `<option value="${c.court_id}">${c.court_name} - ${c.location}</option>`).join('');
+            } catch(e) { console.error(e); }
+        }
+
+        // ========== CRUD OPERATIONS ==========
+
+        async function addOfficer() {
+            const name = document.getElementById('officer-name').value.trim();
+            const rank = document.getElementById('officer-rank').value;
+            const station = document.getElementById('officer-station').value.trim();
+            const badge = document.getElementById('officer-badge').value.trim();
+            
+            if (!name) { alert('Please enter officer name'); return; }
+            if (!rank) { alert('Please select rank'); return; }
+            if (!station) { alert('Please enter police station'); return; }
+            if (!badge) { alert('Please enter badge number'); return; }
+            
+            try {
+                const response = await fetch(`${API_URL}/officer`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, rank, station, badge_number: badge })
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    const alertDiv = document.getElementById('add-officer-alert');
+                    alertDiv.textContent = '✅ Officer added successfully!';
+                    alertDiv.style.display = 'block';
+                    setTimeout(() => alertDiv.style.display = 'none', 3000);
+                    
+                    document.getElementById('officer-name').value = '';
+                    document.getElementById('officer-rank').value = '';
+                    document.getElementById('officer-station').value = '';
+                    document.getElementById('officer-badge').value = '';
+                    
+                    loadOfficers();
+                    loadDashboard();
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            } catch(error) {
+                alert('Failed to add officer. Make sure Flask server is running!');
+            }
+        }
+
+        async function submitFIR() {
+            const data = {
+                fir_number: document.getElementById('fir-number').value,
+                criminal_id: parseInt(document.getElementById('fir-criminal').value),
+                officer_id: parseInt(document.getElementById('fir-officer').value),
+                crime_id: parseInt(document.getElementById('fir-crime').value),
+                court_id: parseInt(document.getElementById('fir-court').value),
+                incident_date: document.getElementById('fir-date').value,
+                incident_location: document.getElementById('fir-location').value,
+                complaint_text: document.getElementById('fir-complaint').value
+            };
+            
+            if (!data.fir_number) { alert('Please enter FIR number'); return; }
+            if (!data.criminal_id) { alert('Please select criminal'); return; }
+            if (!data.officer_id) { alert('Please select officer'); return; }
+            
+            try {
+                const response = await fetch(`${API_URL}/fir`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    const alertDiv = document.getElementById('fir-alert');
+                    alertDiv.textContent = '✅ FIR filed successfully!';
+                    alertDiv.style.display = 'block';
+                    setTimeout(() => alertDiv.style.display = 'none', 3000);
+                    
+                    document.getElementById('fir-number').value = '';
+                    document.getElementById('fir-date').value = '';
+                    document.getElementById('fir-location').value = '';
+                    document.getElementById('fir-complaint').value = '';
+                    
+                    loadDashboard();
+                    loadAllFIRs();
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            } catch(error) {
+                alert('Failed to file FIR');
+            }
+        }
+
+        async function submitCriminal() {
+            const name = document.getElementById('criminal-name').value.trim();
+            if (!name) { alert('Please enter criminal name'); return; }
+            
+            try {
+                const response = await fetch(`${API_URL}/criminal`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: name,
+                        date_of_birth: document.getElementById('criminal-dob').value || null,
+                        address: document.getElementById('criminal-address').value,
+                        crime_history: document.getElementById('criminal-history').value
+                    })
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    const alertDiv = document.getElementById('add-criminal-alert');
+                    alertDiv.textContent = '✅ Criminal added successfully!';
+                    alertDiv.style.display = 'block';
+                    setTimeout(() => alertDiv.style.display = 'none', 3000);
+                    
+                    document.getElementById('criminal-name').value = '';
+                    document.getElementById('criminal-dob').value = '';
+                    document.getElementById('criminal-address').value = '';
+                    document.getElementById('criminal-history').value = '';
+                    
+                    loadCriminals();
+                    loadDashboard();
+                    loadFormData();
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            } catch(error) {
+                alert('Failed to add criminal');
+            }
+        }
+
+        async function performSearch() {
+            const query = document.getElementById('search-input').value;
+            if (!query) { alert('Please enter a name to search'); return; }
+            try {
+                const results = await fetch(`${API_URL}/search?q=${encodeURIComponent(query)}`).then(r => r.json());
+                const tbody = document.querySelector('#search-results-table tbody');
+                if (results.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5">No results found</td></tr>';
+                } else {
+                    tbody.innerHTML = results.map(c => `
+                        <tr><td>${c.criminal_id}</td><td>${c.name}</td><td>${c.date_of_birth || 'N/A'}</td>
+                        <td>${c.address || 'N/A'}</td><td>${c.prior_crimes}</td></tr>
+                    `).join('');
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        function openStatusModal(firId) { 
+            currentFirId = firId; 
+            document.getElementById('status-modal').classList.add('active'); 
+        }
+
+        async function submitStatusUpdate() {
+            const data = {
+                status: document.getElementById('update-status').value,
+                remarks: document.getElementById('update-remarks').value,
+                updated_by: document.getElementById('update-by').value || currentUser?.username || 'System'
+            };
+            try {
+                const response = await fetch(`${API_URL}/status/${currentFirId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                if (result.success) {
+                    alert('Status updated successfully!');
+                    closeModal();
+                    loadAllFIRs();
+                    loadDashboard();
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            } catch(error) {
+                alert('Error updating status');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('status-modal').classList.remove('active');
+            currentFirId = null;
+            document.getElementById('update-remarks').value = '';
+            document.getElementById('update-by').value = '';
+        }
+
+        // ========== NAVIGATION ==========
+        
+        document.querySelectorAll('.nav-item').forEach(item => {
+            if (item.classList.contains('logout-btn')) return;
+            item.addEventListener('click', async () => {
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+                item.classList.add('active');
+                const pageName = item.getAttribute('data-page');
+                document.getElementById(`${pageName}-page`).classList.add('active-page');
+                document.getElementById('page-title').textContent = item.querySelector('span:last-child').textContent;
+                
+                if (pageName === 'firs') loadAllFIRs();
+                else if (pageName === 'criminals') loadCriminals();
+                else if (pageName === 'officers') loadOfficers();
+                else if (pageName === 'add-fir') { await loadFormData(); await loadOfficers(); }
+            });
+        });
+
+        setInterval(checkConnection, 30000);
+    </script>
+</body>
+</html>
