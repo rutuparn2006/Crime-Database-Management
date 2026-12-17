@@ -38,11 +38,30 @@ st.markdown("""
         color: white;
     }
 
+    /* High-contrast dashboard metric cards */
     div[data-testid="stMetric"] {
-        background-color: white;
-        padding: 18px;
-        border-radius: 12px;
-        border: 1px solid #e5e7eb;
+        background: #101827 !important;
+        padding: 20px 18px !important;
+        border-radius: 14px !important;
+        border: 1px solid #263449 !important;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.10);
+        min-height: 112px;
+    }
+    div[data-testid="stMetric"] label,
+    div[data-testid="stMetric"] label p {
+        color: #e5edf7 !important;
+        font-size: 0.92rem !important;
+        font-weight: 600 !important;
+    }
+    div[data-testid="stMetric"] [data-testid="stMetricValue"],
+    div[data-testid="stMetric"] [data-testid="stMetricValue"] div {
+        color: #c8f05a !important;
+        font-size: 2rem !important;
+        font-weight: 800 !important;
+        line-height: 1.2 !important;
+    }
+    div[data-testid="stMetric"] [data-testid="stMetricDelta"] {
+        color: #dbeafe !important;
     }
 
     div.stButton > button,
@@ -142,6 +161,7 @@ page = st.sidebar.radio(
         "Add Officer",
         "Register FIR",
         "Update FIR Status",
+        "Edit Records",
         "Delete Records"
     ]
 )
@@ -679,6 +699,277 @@ try:
                         finally:
                             conn.close()
 
+
+
+    # ======================================
+    # EDIT RECORDS
+    # ======================================
+
+    elif page == "Edit Records":
+
+        st.subheader("✏️ Edit Existing Records")
+        st.caption("Select a record, update its details, and save the changes.")
+
+        record_type = st.selectbox(
+            "Choose record type to edit",
+            ["Criminal", "Officer", "FIR"],
+            key="edit_record_type"
+        )
+
+        if record_type == "Criminal":
+            records = fetch_data("""
+                SELECT criminal_id, name, date_of_birth, address,
+                       crime_history, prior_crimes
+                FROM criminals
+                ORDER BY criminal_id DESC
+            """)
+
+            if records.empty:
+                st.info("No criminal records are available to edit.")
+            else:
+                selected = st.selectbox(
+                    "Select criminal",
+                    records.to_dict("records"),
+                    format_func=lambda r: f"ID {r['criminal_id']} — {r['name']}",
+                    key="edit_criminal_selection"
+                )
+
+                with st.form("edit_criminal_form"):
+                    edit_name = st.text_input("Full Name", value=selected["name"] or "")
+                    dob_value = selected["date_of_birth"] or date(1990, 1, 1)
+                    edit_dob = st.date_input(
+                        "Date of Birth", value=dob_value, max_value=date.today()
+                    )
+                    edit_address = st.text_area(
+                        "Address", value=selected["address"] or ""
+                    )
+                    edit_history = st.text_area(
+                        "Crime History", value=selected["crime_history"] or ""
+                    )
+                    edit_prior = st.number_input(
+                        "Prior Crimes", min_value=0, step=1,
+                        value=max(0, int(selected["prior_crimes"] or 0))
+                    )
+                    save_edit = st.form_submit_button("Save Criminal Changes")
+
+                    if save_edit:
+                        if not edit_name.strip():
+                            st.error("Name is required.")
+                        else:
+                            execute_query("""
+                                UPDATE criminals
+                                SET name = %s, date_of_birth = %s,
+                                    address = %s, crime_history = %s,
+                                    prior_crimes = %s
+                                WHERE criminal_id = %s
+                            """, (
+                                edit_name.strip(), edit_dob, edit_address.strip(),
+                                edit_history.strip(), int(edit_prior),
+                                selected["criminal_id"]
+                            ))
+                            st.success("Criminal record updated successfully.")
+                            st.rerun()
+
+        elif record_type == "Officer":
+            records = fetch_data("""
+                SELECT officer_id, name, rank, station, badge_number
+                FROM officers
+                ORDER BY officer_id DESC
+            """)
+
+            if records.empty:
+                st.info("No officer records are available to edit.")
+            else:
+                selected = st.selectbox(
+                    "Select officer",
+                    records.to_dict("records"),
+                    format_func=lambda r: (
+                        f"ID {r['officer_id']} — {r['name']} "
+                        f"(Badge: {r['badge_number']})"
+                    ),
+                    key="edit_officer_selection"
+                )
+
+                with st.form("edit_officer_form"):
+                    edit_name = st.text_input("Officer Name", value=selected["name"] or "")
+                    rank_options = [
+                        "Constable", "ASI", "Sub-Inspector", "Inspector",
+                        "Deputy Superintendent", "Other"
+                    ]
+                    current_rank = selected["rank"] or "Other"
+                    rank_options = rank_options + (
+                        [current_rank] if current_rank not in rank_options else []
+                    )
+                    edit_rank = st.selectbox(
+                        "Rank", rank_options, index=rank_options.index(current_rank)
+                    )
+                    edit_station = st.text_input(
+                        "Police Station", value=selected["station"] or ""
+                    )
+                    edit_badge = st.text_input(
+                        "Badge Number", value=selected["badge_number"] or ""
+                    )
+                    save_edit = st.form_submit_button("Save Officer Changes")
+
+                    if save_edit:
+                        if not all([edit_name.strip(), edit_station.strip(), edit_badge.strip()]):
+                            st.error("Name, station and badge number are required.")
+                        else:
+                            try:
+                                execute_query("""
+                                    UPDATE officers
+                                    SET name = %s, rank = %s, station = %s,
+                                        badge_number = %s
+                                    WHERE officer_id = %s
+                                """, (
+                                    edit_name.strip(), edit_rank,
+                                    edit_station.strip(), edit_badge.strip(),
+                                    selected["officer_id"]
+                                ))
+                                st.success("Officer record updated successfully.")
+                                st.rerun()
+                            except Exception as update_error:
+                                st.error("Could not update officer. Check that the badge number is unique.")
+                                st.code(str(update_error))
+
+        else:  # FIR
+            records = fetch_data("""
+                SELECT fir_id, fir_number, criminal_id, officer_id, crime_id,
+                       court_id, incident_date, incident_location,
+                       complaint_text, status
+                FROM fir
+                ORDER BY fir_id DESC
+            """)
+
+            if records.empty:
+                st.info("No FIR records are available to edit.")
+            else:
+                selected = st.selectbox(
+                    "Select FIR",
+                    records.to_dict("records"),
+                    format_func=lambda r: f"ID {r['fir_id']} — {r['fir_number']} ({r['status']})",
+                    key="edit_fir_selection"
+                )
+
+                criminals = fetch_data("SELECT criminal_id, name FROM criminals ORDER BY name")
+                officers = fetch_data("SELECT officer_id, name FROM officers ORDER BY name")
+                crimes = fetch_data("SELECT crime_id, crime_type FROM crimes ORDER BY crime_type")
+                courts = fetch_data("SELECT court_id, court_name FROM courts ORDER BY court_name")
+
+                if any(frame.empty for frame in [criminals, officers, crimes, courts]):
+                    st.warning("Criminal, officer, crime and court reference records are required before editing an FIR.")
+                else:
+                    criminal_rows = criminals.to_dict("records")
+                    officer_rows = officers.to_dict("records")
+                    crime_rows = crimes.to_dict("records")
+                    court_rows = courts.to_dict("records")
+
+                    def find_index(items, key, value):
+                        for i, item in enumerate(items):
+                            if item[key] == value:
+                                return i
+                        return 0
+
+                    with st.form("edit_fir_form"):
+                        edit_fir_number = st.text_input(
+                            "FIR Number", value=selected["fir_number"] or ""
+                        )
+                        edit_criminal = st.selectbox(
+                            "Criminal", criminal_rows,
+                            index=find_index(criminal_rows, "criminal_id", selected["criminal_id"]),
+                            format_func=lambda x: x["name"]
+                        )
+                        edit_officer = st.selectbox(
+                            "Investigating Officer", officer_rows,
+                            index=find_index(officer_rows, "officer_id", selected["officer_id"]),
+                            format_func=lambda x: x["name"]
+                        )
+                        edit_crime = st.selectbox(
+                            "Crime Type", crime_rows,
+                            index=find_index(crime_rows, "crime_id", selected["crime_id"]),
+                            format_func=lambda x: x["crime_type"]
+                        )
+                        edit_court = st.selectbox(
+                            "Court", court_rows,
+                            index=find_index(court_rows, "court_id", selected["court_id"]),
+                            format_func=lambda x: x["court_name"]
+                        )
+                        edit_incident_date = st.date_input(
+                            "Incident Date", value=selected["incident_date"] or date.today(),
+                            max_value=date.today()
+                        )
+                        edit_location = st.text_input(
+                            "Incident Location", value=selected["incident_location"] or ""
+                        )
+                        edit_complaint = st.text_area(
+                            "Complaint Details", value=selected["complaint_text"] or ""
+                        )
+                        status_options = ["Active", "Under Investigation", "Court", "Closed"]
+                        current_status = selected["status"] or "Active"
+                        if current_status not in status_options:
+                            status_options.append(current_status)
+                        edit_status = st.selectbox(
+                            "Case Status", status_options,
+                            index=status_options.index(current_status)
+                        )
+                        updated_by = st.text_input(
+                            "Updated By (required if status changes)"
+                        )
+                        save_edit = st.form_submit_button("Save FIR Changes")
+
+                        if save_edit:
+                            if not all([
+                                edit_fir_number.strip(), edit_location.strip(),
+                                edit_complaint.strip()
+                            ]):
+                                st.error("FIR number, incident location and complaint details are required.")
+                            elif edit_status != current_status and not updated_by.strip():
+                                st.error("Enter the officer name when changing the FIR status.")
+                            else:
+                                conn = get_connection()
+                                try:
+                                    cursor = conn.cursor()
+                                    cursor.execute("""
+                                        UPDATE fir
+                                        SET fir_number = %s, criminal_id = %s,
+                                            officer_id = %s, crime_id = %s,
+                                            court_id = %s, incident_date = %s,
+                                            incident_location = %s,
+                                            complaint_text = %s, status = %s
+                                        WHERE fir_id = %s
+                                    """, (
+                                        edit_fir_number.strip(),
+                                        edit_criminal["criminal_id"],
+                                        edit_officer["officer_id"],
+                                        edit_crime["crime_id"],
+                                        edit_court["court_id"],
+                                        edit_incident_date,
+                                        edit_location.strip(),
+                                        edit_complaint.strip(),
+                                        edit_status,
+                                        selected["fir_id"]
+                                    ))
+
+                                    if edit_status != current_status:
+                                        cursor.execute("""
+                                            INSERT INTO case_status
+                                            (fir_id, status, remarks, updated_by)
+                                            VALUES (%s, %s, %s, %s)
+                                        """, (
+                                            selected["fir_id"], edit_status,
+                                            "Status changed while editing FIR.",
+                                            updated_by.strip()
+                                        ))
+
+                                    conn.commit()
+                                    st.success("FIR record updated successfully.")
+                                    st.rerun()
+                                except Exception as update_error:
+                                    conn.rollback()
+                                    st.error("Could not update FIR. Check the FIR number is unique and linked records still exist.")
+                                    st.code(str(update_error))
+                                finally:
+                                    conn.close()
 
 
     # ======================================
