@@ -141,7 +141,8 @@ page = st.sidebar.radio(
         "Add Criminal",
         "Add Officer",
         "Register FIR",
-        "Update FIR Status"
+        "Update FIR Status",
+        "Delete Records"
     ]
 )
 
@@ -677,6 +678,161 @@ try:
 
                         finally:
                             conn.close()
+
+
+
+    # ======================================
+    # DELETE RECORDS
+    # ======================================
+
+    elif page == "Delete Records":
+
+        st.subheader("🗑️ Delete Records")
+        st.warning(
+            "Deletion is permanent. This page blocks deletion when another "
+            "record depends on the selected record, to protect database links."
+        )
+
+        record_type = st.selectbox(
+            "Choose record type",
+            ["Criminal", "Officer", "FIR"]
+        )
+
+        if record_type == "Criminal":
+            records = fetch_data("""
+                SELECT criminal_id, name, address
+                FROM criminals
+                ORDER BY criminal_id DESC
+            """)
+            id_column = "criminal_id"
+            table_name = "criminals"
+            label_func = lambda r: (
+                f"ID {r['criminal_id']} — {r['name']} "
+                f"({r['address'] or 'No address'})"
+            )
+            dependency_query = """
+                SELECT COUNT(*) FROM fir WHERE criminal_id = %s
+            """
+            dependency_message = (
+                "This criminal is linked to one or more FIRs. "
+                "Deletion is blocked so case records are not damaged."
+            )
+
+        elif record_type == "Officer":
+            records = fetch_data("""
+                SELECT officer_id, name, badge_number, station
+                FROM officers
+                ORDER BY officer_id DESC
+            """)
+            id_column = "officer_id"
+            table_name = "officers"
+            label_func = lambda r: (
+                f"ID {r['officer_id']} — {r['name']} "
+                f"(Badge: {r['badge_number']})"
+            )
+            dependency_query = """
+                SELECT COUNT(*) FROM fir WHERE officer_id = %s
+            """
+            dependency_message = (
+                "This officer is assigned to one or more FIRs. "
+                "Deletion is blocked so case records are not damaged."
+            )
+
+        else:
+            records = fetch_data("""
+                SELECT fir_id, fir_number, status, incident_date
+                FROM fir
+                ORDER BY fir_id DESC
+            """)
+            id_column = "fir_id"
+            table_name = "fir"
+            label_func = lambda r: (
+                f"ID {r['fir_id']} — {r['fir_number']} "
+                f"({r['status']}, {r['incident_date']})"
+            )
+            dependency_query = """
+                SELECT COUNT(*) FROM case_status WHERE fir_id = %s
+            """
+            dependency_message = (
+                "This FIR has case-status history. Deletion is blocked "
+                "to preserve its status/audit history."
+            )
+
+        if records.empty:
+            st.info(f"No {record_type.lower()} records are available.")
+        else:
+            selected_record = st.selectbox(
+                f"Select {record_type} to delete",
+                records.to_dict("records"),
+                format_func=label_func,
+                key=f"delete_{record_type.lower()}_selection"
+            )
+
+            record_id = selected_record[id_column]
+
+            st.write("**Selected record details**")
+            st.json({
+                key: (str(value) if value is not None else None)
+                for key, value in selected_record.items()
+            })
+
+            st.error(
+                "Please verify the selected record carefully. "
+                "This action cannot be undone."
+            )
+
+            confirm_delete = st.checkbox(
+                f"I confirm that I want to permanently delete this "
+                f"{record_type.lower()}.",
+                key=f"confirm_delete_{record_type.lower()}"
+            )
+
+            if st.button(
+                f"Delete {record_type}",
+                type="primary",
+                disabled=not confirm_delete,
+                key=f"delete_{record_type.lower()}_button"
+            ):
+                conn = get_connection()
+                try:
+                    cursor = conn.cursor()
+
+                    cursor.execute(dependency_query, (record_id,))
+                    dependent_count = cursor.fetchone()[0]
+
+                    if dependent_count > 0:
+                        conn.rollback()
+                        st.error(dependency_message)
+                    else:
+                        cursor.execute(
+                            f'DELETE FROM "{table_name}" '
+                            f'WHERE "{id_column}" = %s',
+                            (record_id,)
+                        )
+
+                        if cursor.rowcount == 1:
+                            conn.commit()
+                            st.success(
+                                f"{record_type} record deleted successfully."
+                            )
+                            st.rerun()
+                        else:
+                            conn.rollback()
+                            st.warning(
+                                "The selected record was not found. "
+                                "Refresh the page and try again."
+                            )
+
+                except Exception as delete_error:
+                    conn.rollback()
+                    st.error(
+                        "Could not delete this record. The database may "
+                        "have another linked record that prevents deletion."
+                    )
+                    st.code(str(delete_error))
+                finally:
+                    conn.close()
+
 
 
 # ==========================================
