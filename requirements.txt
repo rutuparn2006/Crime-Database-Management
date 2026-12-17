@@ -1,3 +1,6 @@
 pg8000
 flask
 flask-cors
+streamlit
+pandas
+pg8000
